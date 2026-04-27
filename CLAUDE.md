@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+A two-file IoT project that lights up a USB "ON AIR" sign when the Mac camera is active.
+
+- `esp32.ino` - Arduino firmware for an ESP32 microcontroller (C++)
+- `webcam.py` - macOS daemon that watches camera state and drives the ESP32 (Python 3, stdlib only)
+
+## Running
+
+```bash
+python3 webcam.py
+```
+
+No dependencies to install. Requires macOS (uses the native `log` CLI).
+
+## Architecture
+
+**Data flow:** macOS `log stream` -> `webcam.py` -> HTTP POST to ESP32 -> GPIO relay -> USB sign.
+
+**ESP32 HTTP API** (served at `http://esp32-webcam.local/`):
+- `GET /` - returns `"idle"` or `"on-air"`
+- `POST /on` - energises relay
+- `POST /off` - releases relay
+
+**webcam.py** subscribes to `com.apple.cameracapture` log events and sends POST requests only on state transitions (deduped via `last_state`).
+
+## Configuration
+
+`esp32.ino` - set `WIFI_SSID`, `WIFI_PASS` before flashing. `RELAY_ACTIVE_HIGH` controls polarity.
+
+`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT` constants at the top of the file.
+
+## Flashing the ESP32
+
+Upload `esp32.ino` via Arduino IDE with the ESP32 board package installed. On first boot the relay blinks once (200ms self-test).
