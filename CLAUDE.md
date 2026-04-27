@@ -30,9 +30,9 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 ## Configuration
 
-`esp32.ino` - set `WIFI_SSID`, `WIFI_PASS` before flashing. `RELAY_ACTIVE_HIGH` controls polarity.
+`esp32.ino` - set `WIFI_SSID`, `WIFI_PASS`, and `API_KEY` before flashing. `RELAY_ACTIVE_HIGH` controls polarity.
 
-`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT` constants at the top of the file.
+`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `API_KEY` must match the value in `esp32.ino`.
 
 ## Flashing the ESP32
 

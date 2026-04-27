@@ -22,6 +22,7 @@ import urllib.request
 ESP_HOST = "esp32-webcam.local"   # mDNS hostname the ESP32 advertises
 ESP_PORT = 80
 REQUEST_TIMEOUT = 3.0             # seconds
+API_KEY  = "YOUR_API_KEY"         # must match esp32.ino
 
 # The two notifications macOS emits when a camera session starts/stops.
 # Filtering on the camera-capture subsystem keeps noise out.
@@ -34,7 +35,7 @@ SUBSYSTEM_FILTER = "com.apple.cameracapture"
 def notify(state: str) -> None:
     """POST /on or /off to the ESP32. Silently survives network hiccups."""
     url = f"http://{ESP_HOST}:{ESP_PORT}/{state}"
-    req = urllib.request.Request(url, method="POST")
+    req = urllib.request.Request(url, method="POST", headers={"X-API-Key": API_KEY})
     try:
         with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
             print(f"  -> {url} [{resp.status}]")

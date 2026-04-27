@@ -33,6 +33,8 @@ static const char* HOSTNAME  = "esp32-webcam";   // -> esp32-webcam.local
 static const uint8_t RELAY_PIN = 5;
 static const bool RELAY_ACTIVE_HIGH = true;      // flip if sign toggles inverted
 
+static const char* API_KEY = "YOUR_API_KEY";     // must match webcam.py
+
 // --- State ---------------------------------------------------------------
 
 WebServer server(80);
@@ -46,11 +48,17 @@ void setRelay(bool energised) {
 
 // --- HTTP handlers -------------------------------------------------------
 
+bool authorized() {
+  return server.hasHeader("X-API-Key") && server.header("X-API-Key") == API_KEY;
+}
+
 void handleRoot() {
+  if (!authorized()) { server.send(403, "text/plain", "forbidden"); return; }
   server.send(200, "text/plain", onAir ? "on-air" : "idle");
 }
 
 void handleOn() {
+  if (!authorized()) { server.send(403, "text/plain", "forbidden"); return; }
   onAir = true;
   setRelay(true);
   server.send(200, "text/plain", "on");
@@ -58,6 +66,7 @@ void handleOn() {
 }
 
 void handleOff() {
+  if (!authorized()) { server.send(403, "text/plain", "forbidden"); return; }
   onAir = false;
   setRelay(false);
   server.send(200, "text/plain", "off");
@@ -88,6 +97,9 @@ void setup() {
     MDNS.addService("http", "tcp", 80);
     Serial.printf("mDNS up: http://%s.local/\n", HOSTNAME);
   }
+
+  const char* collected[] = { "X-API-Key" };
+  server.collectHeaders(collected, 1);
 
   server.on("/",    HTTP_GET,  handleRoot);
   server.on("/on",  HTTP_POST, handleOn);
