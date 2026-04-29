@@ -1,23 +1,23 @@
 /*
  * esp32_webcam_light.ino
  *
- * ESP32 that power-cycles a USB "ON AIR" sign via a relay (or MOSFET)
- * whenever the Mac camera state changes.
+ * ESP32 that controls a USB "ON AIR" sign via a MOSFET (or relay)
+ * whenever the Mac camera state changes. The sign fades in via PWM on
+ * the ON command and cuts off instantly on OFF.
  *
  * Exposes three HTTP endpoints on http://esp32-webcam.local/
  *   GET  /      -> plain-text status ("idle" or "on-air")
- *   POST /on    -> energise relay (sign lights up)
- *   POST /off   -> release relay (sign goes dark)
+ *   POST /on    -> fade sign in
+ *   POST /off   -> cut sign off
  *
- * Wiring (5V relay module, active-HIGH variant):
- *   ESP32 3V3 or 5V -> relay VCC
- *   ESP32 GND       -> relay GND
- *   ESP32 GPIO 5    -> relay IN
- *   USB VBUS (red)  -> relay COM, NO -> USB VBUS toward sign
- *   USB GND (black) -> pass through untouched
+ * Wiring (N-channel MOSFET, logic-level, active-HIGH):
+ *   ESP32 3V3 or 5V -> sign VCC
+ *   ESP32 GND       -> MOSFET source, sign GND
+ *   ESP32 GPIO 5    -> MOSFET gate (via 100R resistor)
+ *   MOSFET drain    -> sign GND rail
  *
- * If your relay module is ACTIVE-LOW (sign lights up when IN is LOW),
- * set RELAY_ACTIVE_HIGH to false below.
+ * For an active-LOW output (e.g. some relay modules), set
+ * RELAY_ACTIVE_HIGH to false below.
  */
 
 #include <WiFi.h>
@@ -35,6 +35,11 @@ static const bool RELAY_ACTIVE_HIGH = true;      // flip if sign toggles inverte
 
 static const char* API_KEY = "YOUR_API_KEY";     // must match webcam.py
 
+static const uint8_t  PWM_CHANNEL = 0;
+static const uint32_t PWM_FREQ_HZ = 1000;
+static const uint8_t  PWM_BITS    = 8;           // duty range: 0-255
+static const uint32_t FADE_MS     = 600;
+
 // --- State ---------------------------------------------------------------
 
 WebServer server(80);
@@ -42,8 +47,16 @@ bool onAir = false;
 
 // --- Helpers -------------------------------------------------------------
 
-void setRelay(bool energised) {
-  digitalWrite(RELAY_PIN, (energised == RELAY_ACTIVE_HIGH) ? HIGH : LOW);
+// Write a brightness level (0=off, 255=full), honouring output polarity.
+void setDuty(uint8_t level) {
+  ledcWrite(PWM_CHANNEL, RELAY_ACTIVE_HIGH ? level : (255 - level));
+}
+
+void fadeIn() {
+  for (int i = 0; i <= 255; i++) {
+    setDuty((uint8_t)i);
+    delay(FADE_MS / 255);
+  }
 }
 
 // --- HTTP handlers -------------------------------------------------------
@@ -60,15 +73,15 @@ void handleRoot() {
 void handleOn() {
   if (!authorized()) { server.send(403, "text/plain", "forbidden"); return; }
   onAir = true;
-  setRelay(true);
   server.send(200, "text/plain", "on");
-  Serial.println("Camera ON -> sign lit");
+  Serial.println("Camera ON -> fading in");
+  fadeIn();
 }
 
 void handleOff() {
   if (!authorized()) { server.send(403, "text/plain", "forbidden"); return; }
   onAir = false;
-  setRelay(false);
+  setDuty(0);
   server.send(200, "text/plain", "off");
   Serial.println("Camera OFF -> sign dark");
 }
@@ -79,8 +92,9 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  pinMode(RELAY_PIN, OUTPUT);
-  setRelay(false);  // start off
+  ledcSetup(PWM_CHANNEL, PWM_FREQ_HZ, PWM_BITS);
+  ledcAttachPin(RELAY_PIN, PWM_CHANNEL);
+  setDuty(0);  // start off
 
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(HOSTNAME);
@@ -109,9 +123,9 @@ void setup() {
   server.begin();
 
   // Quick self-test: blip the sign for 200ms so you can see wiring is alive.
-  setRelay(true);
+  setDuty(255);
   delay(200);
-  setRelay(false);
+  setDuty(0);
 }
 
 void loop() {

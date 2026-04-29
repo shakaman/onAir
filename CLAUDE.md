@@ -23,14 +23,14 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 **ESP32 HTTP API** (served at `http://esp32-webcam.local/`):
 - `GET /` - returns `"idle"` or `"on-air"`
-- `POST /on` - energises relay
-- `POST /off` - releases relay
+- `POST /on` - fades sign in via PWM (LEDC, 1 kHz, 8-bit, duration set by `FADE_MS`)
+- `POST /off` - cuts sign off immediately
 
 **webcam.py** subscribes to `com.apple.cameracapture` log events and sends POST requests only on state transitions (deduped via `last_state`).
 
 ## Configuration
 
-`esp32.ino` - set `WIFI_SSID`, `WIFI_PASS`, and `API_KEY` before flashing. `RELAY_ACTIVE_HIGH` controls polarity.
+`esp32.ino` - set `WIFI_SSID`, `WIFI_PASS`, and `API_KEY` before flashing. `RELAY_ACTIVE_HIGH` controls polarity. `FADE_MS` controls fade-in duration.
 
 `webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `API_KEY` must match the value in `esp32.ino`.
 

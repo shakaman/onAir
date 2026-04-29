@@ -7,18 +7,19 @@ An ESP32 controls a relay via HTTP. A Python daemon on macOS watches the camera 
 ## Hardware
 
 - ESP32 development board
-- USB relay module (active-HIGH or active-LOW)
+- N-channel logic-level MOSFET (e.g. IRLZ44N)
 - USB "ON AIR" sign
 
-**Wiring (active-HIGH relay):**
+**Wiring (active-HIGH MOSFET):**
 
 ```
-ESP32 3V3/5V -> relay VCC
-ESP32 GND    -> relay GND
-ESP32 GPIO 5 -> relay IN
-USB VBUS     -> relay COM -> relay NO -> sign VBUS
-USB GND      -> sign GND (pass through)
+ESP32 3V3/5V -> sign VCC
+ESP32 GND    -> MOSFET source, sign GND
+ESP32 GPIO 5 -> MOSFET gate (via 100R resistor)
+MOSFET drain -> sign GND rail
 ```
+
+A relay can also be used but cannot fade - it will switch instantly.
 
 ## Setup
 
@@ -27,8 +28,9 @@ USB GND      -> sign GND (pass through)
 1. Open `esp32.ino` in the Arduino IDE with the ESP32 board package installed.
 2. Set `WIFI_SSID` and `WIFI_PASS` to your network credentials.
 3. Set `API_KEY` to a secret string of your choice.
-4. If your relay is active-LOW, set `RELAY_ACTIVE_HIGH = false`.
-5. Flash to the board. On first boot the relay blinks once as a wiring self-test.
+4. If your output is active-LOW, set `RELAY_ACTIVE_HIGH = false`.
+5. Adjust `FADE_MS` to control how long the sign takes to fade in (default: 600 ms).
+6. Flash to the board. On first boot the sign blinks once as a wiring self-test.
 
 The ESP32 advertises itself as `esp32-webcam.local` via mDNS and serves a small HTTP API on port 80:
 
