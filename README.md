@@ -47,10 +47,27 @@ Once on the network, the ESP32 advertises itself as `esp32-webcam.local` via mDN
 
 ### macOS daemon
 
-No dependencies beyond the Python 3 stdlib.
+Set `API_KEY` in `webcam.py` to the same value entered in the captive portal.
+
+**Run once manually:**
 
 ```bash
 python3 webcam.py
 ```
 
-Set `API_KEY` in `webcam.py` to the same value entered in the captive portal, then run the script. It streams macOS camera capture notifications via the `log` CLI and POSTs to the ESP32 whenever the camera turns on or off. Press Ctrl-C to quit.
+**Install as a login service** (starts automatically, restarts on crash):
+
+```bash
+sed "s|__REPO_DIR__|$(pwd)|g" com.onair.webcam.plist \
+  > ~/Library/LaunchAgents/com.onair.webcam.plist
+launchctl load ~/Library/LaunchAgents/com.onair.webcam.plist
+```
+
+Logs are written to `/tmp/onair.log` and `/tmp/onair.err`.
+
+To uninstall:
+
+```bash
+launchctl unload ~/Library/LaunchAgents/com.onair.webcam.plist
+rm ~/Library/LaunchAgents/com.onair.webcam.plist
+```
