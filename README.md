@@ -10,13 +10,15 @@ An ESP32 controls a relay via HTTP. A Python daemon on macOS watches the camera 
 - N-channel logic-level MOSFET (e.g. IRLZ44N)
 - USB "ON AIR" sign
 
-**Wiring (active-HIGH MOSFET):**
+![Wiring diagram](mosfet_low_side_switch_wiring.svg)
+
+The MOSFET is wired as a low-side switch: VBUS passes through unchanged, and the GND wire is interrupted by the MOSFET. A 10 kΩ pulldown on the gate keeps the sign off when the GPIO is floating.
 
 ```
-ESP32 3V3/5V -> sign VCC
-ESP32 GND    -> MOSFET source, sign GND
-ESP32 GPIO 5 -> MOSFET gate (via 100R resistor)
-MOSFET drain -> sign GND rail
+USB-A VBUS  -> USB-C VBUS (pass through)
+USB-A GND   -> MOSFET source, ESP32 GND
+MOSFET drain -> USB-C GND
+ESP32 GPIO 5 -> MOSFET gate + 10kΩ pulldown to GND
 ```
 
 A relay can also be used but cannot fade - it will switch instantly.

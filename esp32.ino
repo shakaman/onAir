@@ -16,11 +16,11 @@
  *   POST /off   -> cut sign off
  *   POST /reset -> clear saved credentials and reboot into portal
  *
- * Wiring (N-channel MOSFET, logic-level, active-HIGH):
- *   ESP32 3V3 or 5V -> sign VCC
- *   ESP32 GND       -> MOSFET source, sign GND
- *   ESP32 GPIO 5    -> MOSFET gate (via 100R resistor)
- *   MOSFET drain    -> sign GND rail
+ * Wiring (N-channel MOSFET, logic-level, low-side switch):
+ *   USB-A VBUS      -> USB-C VBUS (pass through)
+ *   USB-A GND       -> MOSFET source, ESP32 GND
+ *   MOSFET drain    -> USB-C GND
+ *   ESP32 GPIO 5    -> MOSFET gate + 10kΩ pulldown to GND
  *
  * For an active-LOW output (e.g. some relay modules), set
  * RELAY_ACTIVE_HIGH to false below.
