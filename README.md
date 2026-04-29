@@ -26,19 +26,22 @@ A relay can also be used but cannot fade - it will switch instantly.
 ### ESP32
 
 1. Open `esp32.ino` in the Arduino IDE with the ESP32 board package installed.
-2. Set `WIFI_SSID` and `WIFI_PASS` to your network credentials.
-3. Set `API_KEY` to a secret string of your choice.
-4. If your output is active-LOW, set `RELAY_ACTIVE_HIGH = false`.
-5. Adjust `FADE_MS` to control how long the sign takes to fade in (default: 600 ms).
-6. Flash to the board. On first boot the sign blinks once as a wiring self-test.
+2. If your output is active-LOW, set `RELAY_ACTIVE_HIGH = false`.
+3. Adjust `FADE_MS` to control how long the sign takes to fade in (default: 600 ms).
+4. Flash to the board.
 
-The ESP32 advertises itself as `esp32-webcam.local` via mDNS and serves a small HTTP API on port 80. It reconnects to Wi-Fi automatically if the connection drops, and restarts mDNS once the IP is re-acquired.
+On first boot the ESP32 starts a Wi-Fi access point named `onair-setup`. Connect to it - your device should show a captive portal prompt automatically, or open `http://192.168.4.1/` manually. Enter your Wi-Fi SSID, password, and a secret API key, then tap Save. The device reboots and connects to your network.
 
-| Method | Path  | Effect              |
-|--------|-------|---------------------|
-| GET    | /     | Returns `idle` or `on-air` |
-| POST   | /on   | Energises relay (sign on) |
-| POST   | /off  | Releases relay (sign off) |
+To reconfigure, send `POST /reset` with the correct `X-API-Key` header. The device clears its saved credentials and reboots into portal mode.
+
+Once on the network, the ESP32 advertises itself as `esp32-webcam.local` via mDNS and reconnects automatically if the connection drops.
+
+| Method | Path   | Effect |
+|--------|--------|--------|
+| GET    | /      | Returns `idle` or `on-air` |
+| POST   | /on    | Fades sign in |
+| POST   | /off   | Cuts sign off |
+| POST   | /reset | Clears credentials, reboots into portal |
 
 ### macOS daemon
 
@@ -48,4 +51,4 @@ No dependencies beyond the Python 3 stdlib.
 python3 webcam.py
 ```
 
-Set `API_KEY` in `webcam.py` to the same value as in `esp32.ino`, then run the script. It streams macOS camera capture notifications via the `log` CLI and POSTs to the ESP32 whenever the camera turns on or off. Press Ctrl-C to quit.
+Set `API_KEY` in `webcam.py` to the same value entered in the captive portal, then run the script. It streams macOS camera capture notifications via the `log` CLI and POSTs to the ESP32 whenever the camera turns on or off. Press Ctrl-C to quit.
