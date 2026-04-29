@@ -32,7 +32,7 @@ A relay can also be used but cannot fade - it will switch instantly.
 5. Adjust `FADE_MS` to control how long the sign takes to fade in (default: 600 ms).
 6. Flash to the board. On first boot the sign blinks once as a wiring self-test.
 
-The ESP32 advertises itself as `esp32-webcam.local` via mDNS and serves a small HTTP API on port 80:
+The ESP32 advertises itself as `esp32-webcam.local` via mDNS and serves a small HTTP API on port 80. It reconnects to Wi-Fi automatically if the connection drops, and restarts mDNS once the IP is re-acquired.
 
 | Method | Path  | Effect              |
 |--------|-------|---------------------|

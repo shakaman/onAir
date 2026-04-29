@@ -28,6 +28,8 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 **webcam.py** subscribes to `com.apple.cameracapture` log events and sends POST requests only on state transitions (deduped via `last_state`).
 
+**Wi-Fi resilience:** the ESP32 uses `WiFi.setAutoReconnect(true)` plus a `ARDUINO_EVENT_WIFI_STA_DISCONNECTED` event handler that calls `WiFi.reconnect()`. mDNS is restarted in the `ARDUINO_EVENT_WIFI_STA_GOT_IP` handler so `esp32-webcam.local` resolves again after a reconnect.
+
 ## Configuration
 
 `esp32.ino` - set `WIFI_SSID`, `WIFI_PASS`, and `API_KEY` before flashing. `RELAY_ACTIVE_HIGH` controls polarity. `FADE_MS` controls fade-in duration.

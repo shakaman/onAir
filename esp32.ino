@@ -40,6 +40,20 @@ static const uint32_t PWM_FREQ_HZ = 1000;
 static const uint8_t  PWM_BITS    = 8;           // duty range: 0-255
 static const uint32_t FADE_MS     = 600;
 
+// --- WiFi events ---------------------------------------------------------
+
+void onWifiGotIP(WiFiEvent_t event, WiFiEventInfo_t info) {
+  Serial.printf("WiFi connected. IP = %s\n", WiFi.localIP().toString().c_str());
+  if (MDNS.begin(HOSTNAME)) {
+    MDNS.addService("http", "tcp", 80);
+  }
+}
+
+void onWifiDisconnect(WiFiEvent_t event, WiFiEventInfo_t info) {
+  Serial.println("WiFi lost, reconnecting...");
+  WiFi.reconnect();
+}
+
 // --- State ---------------------------------------------------------------
 
 WebServer server(80);
@@ -96,8 +110,12 @@ void setup() {
   ledcAttachPin(RELAY_PIN, PWM_CHANNEL);
   setDuty(0);  // start off
 
+  WiFi.onEvent(onWifiGotIP,      ARDUINO_EVENT_WIFI_STA_GOT_IP);
+  WiFi.onEvent(onWifiDisconnect, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(HOSTNAME);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
 
   Serial.print("Connecting to WiFi");
@@ -105,12 +123,7 @@ void setup() {
     delay(300);
     Serial.print(".");
   }
-  Serial.printf("\nConnected. IP = %s\n", WiFi.localIP().toString().c_str());
-
-  if (MDNS.begin(HOSTNAME)) {
-    MDNS.addService("http", "tcp", 80);
-    Serial.printf("mDNS up: http://%s.local/\n", HOSTNAME);
-  }
+  Serial.println();
 
   const char* collected[] = { "X-API-Key" };
   server.collectHeaders(collected, 1);
