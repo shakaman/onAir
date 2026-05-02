@@ -37,9 +37,9 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 ## Configuration
 
-`esp32.ino` - only `RELAY_ACTIVE_HIGH` and `FADE_MS` need to be set before flashing. SSID, password, and API key are configured at runtime via the captive portal and stored in NVS.
+`esp32.ino` - only `RELAY_ACTIVE_HIGH` and `FADE_MS` need to be set before flashing. SSID, password, API key, and hostname are configured at runtime via the captive portal and stored in NVS (`DEFAULT_HOSTNAME` = `"esp32-webcam"` is used if hostname is left blank).
 
-`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `API_KEY` must match the value entered in the captive portal.
+`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `ESP_HOST` must match the hostname configured in the portal (e.g. `myhostname.local`). `API_KEY` must match the value entered in the portal.
 
 ## Flashing the ESP32
 

@@ -32,7 +32,7 @@ A relay can also be used but cannot fade - it will switch instantly.
 3. Adjust `FADE_MS` to control how long the sign takes to fade in (default: 600 ms).
 4. Flash to the board.
 
-On first boot the ESP32 starts a Wi-Fi access point named `onair-setup`. Connect to it - your device should show a captive portal prompt automatically, or open `http://192.168.4.1/` manually. Enter your Wi-Fi SSID, password, and a secret API key, then tap Save. The device reboots and connects to your network.
+On first boot the ESP32 starts a Wi-Fi access point named `onair-setup`. Connect to it - your device should show a captive portal prompt automatically, or open `http://192.168.4.1/` manually. Enter your Wi-Fi SSID, password, API key, and optionally a custom hostname (default: `esp32-webcam`), then tap Save. The device reboots and connects to your network.
 
 To reconfigure, either send `POST /reset` with the correct `X-API-Key` header, or hold the BOOT button (GPIO 0) for 3 seconds while powering on. Both clear saved credentials and reboot into portal mode.
 

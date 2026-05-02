@@ -11,7 +11,7 @@
  * http://192.168.4.1/) to set SSID, password, and API key. Settings are
  * stored in NVS flash and survive reboots.
  *
- * Normal-mode HTTP endpoints on http://esp32-webcam.local/
+ * Normal-mode HTTP endpoints on http://<hostname>.local/ (default: esp32-webcam.local)
  *   GET  /      -> plain-text status ("idle" or "on-air")
  *   POST /on    -> fade sign in
  *   POST /off   -> cut sign off
@@ -35,7 +35,7 @@
 
 // --- Config --------------------------------------------------------------
 
-static const char*    HOSTNAME          = "esp32-webcam";
+static const char*    DEFAULT_HOSTNAME   = "esp32-webcam";  // used if none saved
 
 static const uint8_t  RELAY_PIN         = 5;
 static const bool     RELAY_ACTIVE_HIGH = true;   // flip if sign toggles inverted
@@ -56,7 +56,7 @@ Preferences prefs;
 
 bool   portalMode = false;
 bool   onAir      = false;
-String storedSSID, storedPass, storedKey;
+String storedSSID, storedPass, storedKey, storedHostname;
 
 // --- PWM helpers ---------------------------------------------------------
 
@@ -115,47 +115,57 @@ void handleReset() {
 
 bool loadPrefs() {
   prefs.begin("onair", true);
-  storedSSID = prefs.getString("ssid",   "");
-  storedPass = prefs.getString("pass",   "");
-  storedKey  = prefs.getString("apikey", "");
+  storedSSID      = prefs.getString("ssid",     "");
+  storedPass      = prefs.getString("pass",     "");
+  storedKey       = prefs.getString("apikey",   "");
+  storedHostname  = prefs.getString("hostname", DEFAULT_HOSTNAME);
   prefs.end();
   return storedSSID.length() > 0 && storedKey.length() > 0;
 }
 
 // --- Captive portal ------------------------------------------------------
 
-static const char PORTAL_HTML[] PROGMEM = R"html(
-<!DOCTYPE html><html><head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ON AIR Setup</title>
-<style>
-body{font-family:sans-serif;max-width:360px;margin:40px auto;padding:0 16px}
-input{width:100%;box-sizing:border-box;padding:8px;margin:6px 0 14px;
-      border:1px solid #ccc;border-radius:4px}
-button{width:100%;padding:10px;background:#c00;color:#fff;border:none;
-       border-radius:4px;font-size:1em;cursor:pointer}
-</style></head><body>
-<h2>ON AIR Setup</h2>
-<form method="POST" action="/save">
-<label>Wi-Fi SSID<br><input name="ssid" required></label>
-<label>Password<br><input name="pass" type="password"></label>
-<label>API Key<br><input name="apikey" required></label>
-<button type="submit">Save &amp; Restart</button>
-</form></body></html>
-)html";
+String buildPortalHTML() {
+  String html;
+  html += "<!DOCTYPE html><html><head>"
+          "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+          "<title>ON AIR Setup</title>"
+          "<style>"
+          "body{font-family:sans-serif;max-width:360px;margin:40px auto;padding:0 16px}"
+          "input{width:100%;box-sizing:border-box;padding:8px;margin:6px 0 14px;"
+          "border:1px solid #ccc;border-radius:4px}"
+          "button{width:100%;padding:10px;background:#c00;color:#fff;border:none;"
+          "border-radius:4px;font-size:1em;cursor:pointer}"
+          "</style></head><body>"
+          "<h2>ON AIR Setup</h2>"
+          "<form method=\"POST\" action=\"/save\">"
+          "<label>Wi-Fi SSID<br><input name=\"ssid\" required></label>"
+          "<label>Password<br><input name=\"pass\" type=\"password\"></label>"
+          "<label>API Key<br><input name=\"apikey\" required></label>"
+          "<label>Hostname (.local)<br>"
+          "<input name=\"hostname\" value=\"";
+  html += storedHostname;
+  html += "\"></label>"
+          "<button type=\"submit\">Save &amp; Restart</button>"
+          "</form></body></html>";
+  return html;
+}
 
 void handlePortalSave() {
-  String ssid   = server.arg("ssid");
-  String pass   = server.arg("pass");
-  String apikey = server.arg("apikey");
+  String ssid     = server.arg("ssid");
+  String pass     = server.arg("pass");
+  String apikey   = server.arg("apikey");
+  String hostname = server.arg("hostname");
   if (ssid.isEmpty() || apikey.isEmpty()) {
     server.send(400, "text/plain", "ssid and apikey are required");
     return;
   }
+  if (hostname.isEmpty()) hostname = DEFAULT_HOSTNAME;
   prefs.begin("onair", false);
-  prefs.putString("ssid",   ssid);
-  prefs.putString("pass",   pass);
-  prefs.putString("apikey", apikey);
+  prefs.putString("ssid",     ssid);
+  prefs.putString("pass",     pass);
+  prefs.putString("apikey",   apikey);
+  prefs.putString("hostname", hostname);
   prefs.end();
   server.send(200, "text/html", "<p>Saved. Restarting...</p>");
   delay(1000);
@@ -173,7 +183,7 @@ void startPortal() {
 
   server.on("/save", HTTP_POST, handlePortalSave);
   server.on("/", HTTP_GET, []() {
-    server.send_P(200, "text/html", PORTAL_HTML);
+    server.send(200, "text/html", buildPortalHTML());
   });
   // Redirect captive portal probes (iOS, Android, Windows) to the form.
   server.onNotFound([]() {
@@ -187,8 +197,9 @@ void startPortal() {
 
 void onWifiGotIP(WiFiEvent_t event, WiFiEventInfo_t info) {
   Serial.printf("WiFi connected. IP = %s\n", WiFi.localIP().toString().c_str());
-  if (MDNS.begin(HOSTNAME)) {
+  if (MDNS.begin(storedHostname.c_str())) {
     MDNS.addService("http", "tcp", 80);
+    Serial.printf("mDNS up: http://%s.local/\n", storedHostname.c_str());
   }
 }
 
@@ -235,7 +246,7 @@ void setup() {
   WiFi.onEvent(onWifiDisconnect, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
 
   WiFi.mode(WIFI_STA);
-  WiFi.setHostname(HOSTNAME);
+  WiFi.setHostname(storedHostname.c_str());
   WiFi.setAutoReconnect(true);
   WiFi.begin(storedSSID.c_str(), storedPass.c_str());
 
