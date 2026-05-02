@@ -6,8 +6,9 @@ An ESP32 controls a relay via HTTP. A Python daemon on macOS watches the camera 
 
 ## Hardware
 
-- ESP32 development board (with a BOOT button on GPIO 0 - standard on most dev boards, used to reset Wi-Fi config)
+- ESP32 development board
 - N-channel logic-level MOSFET (e.g. IRLZ44N)
+- Momentary push button (normally open)
 - USB "ON AIR" sign
 
 ![Wiring diagram](mosfet_low_side_switch_wiring.svg)
@@ -34,7 +35,7 @@ A relay can also be used but cannot fade - it will switch instantly.
 
 On first boot the ESP32 starts a Wi-Fi access point named `onair-setup`. Connect to it - your device should show a captive portal prompt automatically, or open `http://192.168.4.1/` manually. Enter your Wi-Fi SSID, password, API key, and optionally a custom hostname (default: `esp32-webcam`), then tap Save. The device reboots and connects to your network.
 
-To reconfigure, either send `POST /reset` with the correct `X-API-Key` header, or hold the BOOT button (GPIO 0) for 3 seconds while powering on. Both clear saved credentials and reboot into portal mode.
+To reconfigure, either send `POST /reset` with the correct `X-API-Key` header, or hold the reset button (GPIO 4) for 3 seconds while powering on. Wire the button between GPIO 4 and GND - no external resistor needed, the internal pull-up is used. Both clear saved credentials and reboot into portal mode.
 
 Once on the network, the ESP32 advertises itself as `esp32-webcam.local` via mDNS and reconnects automatically if the connection drops.
 

@@ -5,8 +5,8 @@
  * whenever the Mac camera state changes. The sign fades in via PWM on
  * the ON command and cuts off instantly on OFF.
  *
- * On first boot, after POST /reset, or after holding GPIO 0 (BOOT button)
- * for 3 seconds at power-on, the device starts a Wi-Fi access point named
+ * On first boot, after POST /reset, or after holding the reset button on
+ * GPIO 4 for 3 seconds at power-on, the device starts a Wi-Fi access point named
  * "onair-setup". Connect to it and open the captive portal (or
  * http://192.168.4.1/) to set SSID, password, and API key. Settings are
  * stored in NVS flash and survive reboots.
@@ -45,7 +45,7 @@ static const uint32_t PWM_FREQ_HZ       = 1000;
 static const uint8_t  PWM_BITS          = 8;      // duty range: 0-255
 static const uint32_t FADE_MS           = 600;
 
-static const uint8_t  RESET_PIN         = 0;      // BOOT button on most ESP32 dev boards
+static const uint8_t  RESET_PIN         = 4;      // external momentary button to GND
 static const uint32_t RESET_HOLD_MS     = 3000;   // hold duration to trigger portal reset
 
 // --- State ---------------------------------------------------------------
