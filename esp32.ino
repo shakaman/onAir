@@ -5,10 +5,11 @@
  * whenever the Mac camera state changes. The sign fades in via PWM on
  * the ON command and cuts off instantly on OFF.
  *
- * On first boot, or after POST /reset, the device starts a Wi-Fi access
- * point named "onair-setup". Connect to it and open the captive portal
- * (or http://192.168.4.1/) to set SSID, password, and API key. Settings
- * are stored in NVS flash and survive reboots.
+ * On first boot, after POST /reset, or after holding GPIO 0 (BOOT button)
+ * for 3 seconds at power-on, the device starts a Wi-Fi access point named
+ * "onair-setup". Connect to it and open the captive portal (or
+ * http://192.168.4.1/) to set SSID, password, and API key. Settings are
+ * stored in NVS flash and survive reboots.
  *
  * Normal-mode HTTP endpoints on http://esp32-webcam.local/
  *   GET  /      -> plain-text status ("idle" or "on-air")
@@ -43,6 +44,9 @@ static const uint8_t  PWM_CHANNEL       = 0;
 static const uint32_t PWM_FREQ_HZ       = 1000;
 static const uint8_t  PWM_BITS          = 8;      // duty range: 0-255
 static const uint32_t FADE_MS           = 600;
+
+static const uint8_t  RESET_PIN         = 0;      // BOOT button on most ESP32 dev boards
+static const uint32_t RESET_HOLD_MS     = 3000;   // hold duration to trigger portal reset
 
 // --- State ---------------------------------------------------------------
 
@@ -202,6 +206,25 @@ void setup() {
   ledcSetup(PWM_CHANNEL, PWM_FREQ_HZ, PWM_BITS);
   ledcAttachPin(RELAY_PIN, PWM_CHANNEL);
   setDuty(0);
+
+  pinMode(RESET_PIN, INPUT_PULLUP);
+  if (digitalRead(RESET_PIN) == LOW) {
+    Serial.print("Reset button held - keep holding to enter portal");
+    uint32_t held = 0;
+    while (held < RESET_HOLD_MS && digitalRead(RESET_PIN) == LOW) {
+      delay(100);
+      held += 100;
+      Serial.print(".");
+    }
+    if (held >= RESET_HOLD_MS) {
+      Serial.println("\nClearing credentials.");
+      prefs.begin("onair", false);
+      prefs.clear();
+      prefs.end();
+    } else {
+      Serial.println("\nCancelled.");
+    }
+  }
 
   if (!loadPrefs()) {
     startPortal();

@@ -34,7 +34,7 @@ A relay can also be used but cannot fade - it will switch instantly.
 
 On first boot the ESP32 starts a Wi-Fi access point named `onair-setup`. Connect to it - your device should show a captive portal prompt automatically, or open `http://192.168.4.1/` manually. Enter your Wi-Fi SSID, password, and a secret API key, then tap Save. The device reboots and connects to your network.
 
-To reconfigure, send `POST /reset` with the correct `X-API-Key` header. The device clears its saved credentials and reboots into portal mode.
+To reconfigure, either send `POST /reset` with the correct `X-API-Key` header, or hold the BOOT button (GPIO 0) for 3 seconds while powering on. Both clear saved credentials and reboot into portal mode.
 
 Once on the network, the ESP32 advertises itself as `esp32-webcam.local` via mDNS and reconnects automatically if the connection drops.
 
