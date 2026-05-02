@@ -6,7 +6,7 @@ An ESP32 controls a relay via HTTP. A Python daemon on macOS watches the camera 
 
 ## Hardware
 
-- ESP32 development board
+- ESP32 development board (with a BOOT button on GPIO 0 - standard on most dev boards, used to reset Wi-Fi config)
 - N-channel logic-level MOSFET (e.g. IRLZ44N)
 - USB "ON AIR" sign
 
