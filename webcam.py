@@ -17,6 +17,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 
 # Force line-buffered stdout so log lines appear immediately in launchd log files.
 sys.stdout.reconfigure(line_buffering=True)
@@ -29,7 +30,7 @@ REQUEST_TIMEOUT = 3.0      # seconds
 API_KEY  = "YOUR_API_KEY"  # must match value entered in captive portal
 
 CAMERA_ON_EVENT  = "AVCaptureSessionDidStartRunningNotification"
-CAMERA_OFF_EVENT = "AVCaptureSessionDidStopRunningNotification"
+CAMERA_OFF_EVENT = "running -> 0"
 SUBSYSTEM_FILTER = "com.apple.cameracapture"
 
 # --- Networking -----------------------------------------------------------
@@ -74,7 +75,7 @@ def notify(state: str) -> None:
 def watch() -> None:
     predicate = (
         f'eventMessage CONTAINS "{CAMERA_ON_EVENT}" '
-        f'|| eventMessage CONTAINS "{CAMERA_OFF_EVENT}"'
+        f'|| eventMessage CONTAINS "running -> 0"'
     )
     cmd = ["log", "stream", "--predicate", predicate]
 
@@ -100,11 +101,11 @@ def watch() -> None:
         if CAMERA_ON_EVENT in line and last_state != "on":
             print("Camera ON")
             last_state = "on"
-            notify("on")
+            threading.Thread(target=notify, args=("on",), daemon=True).start()
         elif CAMERA_OFF_EVENT in line and last_state != "off":
             print("Camera OFF")
             last_state = "off"
-            notify("off")
+            threading.Thread(target=notify, args=("off",), daemon=True).start()
 
 if __name__ == "__main__":
     watch()
