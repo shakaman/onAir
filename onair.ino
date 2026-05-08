@@ -1,5 +1,5 @@
 /*
- * esp32_webcam_light.ino
+ * onair.ino
  *
  * ESP32 that controls a USB "ON AIR" sign via a MOSFET (or relay)
  * whenever the Mac camera state changes. The sign fades in via PWM on
