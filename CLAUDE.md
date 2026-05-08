@@ -23,9 +23,9 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 **ESP32 boot modes:**
 - No saved credentials: starts AP `onair-setup`, runs `DNSServer` on port 53 to redirect all DNS to itself, serves a config form at `/`. Credentials (SSID, password, API key) are written to NVS via `Preferences` and the device reboots.
-- Credentials present: connects as STA, serves the normal API at `esp32-webcam.local`.
+- Credentials present: connects as STA, serves the normal API at `onair.local`.
 
-**ESP32 HTTP API** (normal mode, served at `http://esp32-webcam.local/`):
+**ESP32 HTTP API** (normal mode, served at `http://onair.local/`):
 - `GET /` - returns `"idle"` or `"on-air"`
 - `POST /on` - fades sign in via PWM (LEDC, 1 kHz, 8-bit, duration set by `FADE_MS`)
 - `POST /off` - cuts sign off immediately
@@ -37,7 +37,7 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 ## Configuration
 
-`onair.ino` - only `RELAY_ACTIVE_HIGH` and `FADE_MS` need to be set before flashing. SSID, password, API key, and hostname are configured at runtime via the captive portal and stored in NVS (`DEFAULT_HOSTNAME` = `"esp32-webcam"` is used if hostname is left blank).
+`onair.ino` - only `RELAY_ACTIVE_HIGH` and `FADE_MS` need to be set before flashing. SSID, password, API key, and hostname are configured at runtime via the captive portal and stored in NVS (`DEFAULT_HOSTNAME` = `"onair"` is used if hostname is left blank).
 
 `webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `ESP_HOST` must match the hostname configured in the portal (e.g. `myhostname.local`). `API_KEY` must match the value entered in the portal.
 

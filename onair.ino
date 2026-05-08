@@ -8,10 +8,10 @@
  * On first boot, after POST /reset, or after holding the reset button on
  * GPIO 4 for 3 seconds at power-on, the device starts a Wi-Fi access point named
  * "onair-setup". Connect to it and open the captive portal (or
- * http://192.168.4.1/) to set SSID, password, and API key. Settings are
+ * http:4.1/) to set SSID, password, and API key. Settings are
  * stored in NVS flash and survive reboots.
  *
- * Normal-mode HTTP endpoints on http://<hostname>.local/ (default: esp32-webcam.local)
+ * Normal-mode HTTP endpoints on http://<hostname>.loca//192.168.l/ (default: onair.local)
  *   GET  /      -> plain-text status ("idle" or "on-air")
  *   POST /on    -> fade sign in
  *   POST /off   -> cut sign off
@@ -35,12 +35,11 @@
 
 // --- Config --------------------------------------------------------------
 
-static const char*    DEFAULT_HOSTNAME   = "esp32-webcam";  // used if none saved
+static const char*    DEFAULT_HOSTNAME   = "onair";  // used if none saved
 
 static const uint8_t  RELAY_PIN         = 5;
 static const bool     RELAY_ACTIVE_HIGH = true;   // flip if sign toggles inverted
 
-static const uint8_t  PWM_CHANNEL       = 0;
 static const uint32_t PWM_FREQ_HZ       = 1000;
 static const uint8_t  PWM_BITS          = 8;      // duty range: 0-255
 static const uint32_t FADE_MS           = 600;
@@ -62,7 +61,7 @@ String storedSSID, storedPass, storedKey, storedHostname;
 
 // Write a brightness level (0=off, 255=full), honouring output polarity.
 void setDuty(uint8_t level) {
-  ledcWrite(PWM_CHANNEL, RELAY_ACTIVE_HIGH ? level : (255 - level));
+  ledcWrite(RELAY_PIN, RELAY_ACTIVE_HIGH ? level : (255 - level));
 }
 
 void fadeIn() {
@@ -214,8 +213,7 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  ledcSetup(PWM_CHANNEL, PWM_FREQ_HZ, PWM_BITS);
-  ledcAttachPin(RELAY_PIN, PWM_CHANNEL);
+  ledcAttach(RELAY_PIN, PWM_FREQ_HZ, PWM_BITS);
   setDuty(0);
 
   pinMode(RESET_PIN, INPUT_PULLUP);
