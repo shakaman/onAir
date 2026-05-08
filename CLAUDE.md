@@ -39,7 +39,7 @@ No dependencies to install. Requires macOS (uses the native `log` CLI).
 
 `onair.ino` - only `RELAY_ACTIVE_HIGH` and `FADE_MS` need to be set before flashing. SSID, password, API key, and hostname are configured at runtime via the captive portal and stored in NVS (`DEFAULT_HOSTNAME` = `"onair"` is used if hostname is left blank).
 
-`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `ESP_HOST` must match the hostname configured in the portal (e.g. `myhostname.local`). `API_KEY` must match the value entered in the portal.
+`webcam.py` - `ESP_HOST`, `ESP_PORT`, `REQUEST_TIMEOUT`, and `API_KEY` constants at the top of the file. `ESP_HOST` must match the hostname configured in the portal (e.g. `myhostname.local`). `API_KEY` must match the value entered in the portal. Must run as root (via a LaunchDaemon in `/Library/LaunchDaemons/`) because `log stream` requires admin.
 
 ## Flashing the ESP32
 

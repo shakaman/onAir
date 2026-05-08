@@ -3,10 +3,11 @@
 Watch macOS camera state and notify an ESP32 light when it changes.
 
 Usage:
-    python3 webcam_light.py
+    python3 webcam.py
 
 Requires no external packages — only the stdlib + the `log` CLI that
-ships with macOS. Run it with your laptop's user account; no sudo needed.
+ships with macOS. Must run as root (e.g. via a LaunchDaemon) so that
+`log stream` is permitted.
 """
 
 from __future__ import annotations
@@ -17,15 +18,16 @@ import sys
 import urllib.error
 import urllib.request
 
+# Force line-buffered stdout so log lines appear immediately in launchd log files.
+sys.stdout.reconfigure(line_buffering=True)
+
 # --- Config ---------------------------------------------------------------
 
-ESP_HOST = "esp32-webcam.local"   # mDNS hostname the ESP32 advertises
+ESP_HOST = "onair.local"   # mDNS hostname the ESP32 advertises
 ESP_PORT = 80
-REQUEST_TIMEOUT = 3.0             # seconds
-API_KEY  = "YOUR_API_KEY"         # must match esp32.ino
+REQUEST_TIMEOUT = 3.0      # seconds
+API_KEY  = "YOUR_API_KEY"  # must match value entered in captive portal
 
-# The two notifications macOS emits when a camera session starts/stops.
-# Filtering on the camera-capture subsystem keeps noise out.
 CAMERA_ON_EVENT  = "AVCaptureSessionDidStartRunningNotification"
 CAMERA_OFF_EVENT = "AVCaptureSessionDidStopRunningNotification"
 SUBSYSTEM_FILTER = "com.apple.cameracapture"
@@ -33,7 +35,6 @@ SUBSYSTEM_FILTER = "com.apple.cameracapture"
 # --- Networking -----------------------------------------------------------
 
 def notify(state: str) -> None:
-    """POST /on or /off to the ESP32. Silently survives network hiccups."""
     url = f"http://{ESP_HOST}:{ESP_PORT}/{state}"
     req = urllib.request.Request(url, method="POST", headers={"X-API-Key": API_KEY})
     try:
@@ -44,7 +45,7 @@ def notify(state: str) -> None:
 
 # --- Main loop ------------------------------------------------------------
 
-def stream_camera_events() -> None:
+def watch() -> None:
     predicate = (
         f'eventMessage CONTAINS "{CAMERA_ON_EVENT}" '
         f'|| eventMessage CONTAINS "{CAMERA_OFF_EVENT}"'
@@ -57,10 +58,9 @@ def stream_camera_events() -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
-        bufsize=1,  # line-buffered
+        bufsize=1,
     )
 
-    # Make Ctrl-C tear down the child process cleanly.
     def handle_sigint(*_):
         proc.terminate()
         sys.exit(0)
@@ -81,4 +81,4 @@ def stream_camera_events() -> None:
             notify("off")
 
 if __name__ == "__main__":
-    stream_camera_events()
+    watch()
