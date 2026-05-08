@@ -12,11 +12,11 @@ ships with macOS. Must run as root (e.g. via a LaunchDaemon) so that
 
 from __future__ import annotations
 
+import http.client
 import signal
+import socket
 import subprocess
 import sys
-import urllib.error
-import urllib.request
 
 # Force line-buffered stdout so log lines appear immediately in launchd log files.
 sys.stdout.reconfigure(line_buffering=True)
@@ -34,14 +34,40 @@ SUBSYSTEM_FILTER = "com.apple.cameracapture"
 
 # --- Networking -----------------------------------------------------------
 
+_conn: http.client.HTTPConnection | None = None
+_esp_ip: str | None = None
+
+def _resolve() -> str:
+    global _esp_ip
+    if _esp_ip is None:
+        _esp_ip = socket.gethostbyname(ESP_HOST)
+        print(f"Resolved {ESP_HOST} -> {_esp_ip}")
+    return _esp_ip
+
+def _get_conn() -> http.client.HTTPConnection:
+    global _conn
+    if _conn is None:
+        _conn = http.client.HTTPConnection(_resolve(), ESP_PORT, timeout=REQUEST_TIMEOUT)
+    return _conn
+
 def notify(state: str) -> None:
-    url = f"http://{ESP_HOST}:{ESP_PORT}/{state}"
-    req = urllib.request.Request(url, method="POST", headers={"X-API-Key": API_KEY})
-    try:
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
-            print(f"  -> {url} [{resp.status}]")
-    except (urllib.error.URLError, TimeoutError) as e:
-        print(f"  -> {url} FAILED: {e}")
+    global _conn
+    headers = {"X-API-Key": API_KEY, "Connection": "keep-alive"}
+    for attempt in range(2):
+        try:
+            conn = _get_conn()
+            conn.request("POST", f"/{state}", headers=headers)
+            resp = conn.getresponse()
+            resp.read()
+            print(f"  -> /{state} [{resp.status}]")
+            return
+        except Exception as e:
+            # Connection dropped - reconnect once then give up.
+            print(f"  -> /{state} FAILED: {e}")
+            _conn = None
+            _esp_ip = None
+            if attempt == 1:
+                return
 
 # --- Main loop ------------------------------------------------------------
 

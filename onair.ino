@@ -246,6 +246,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(storedHostname.c_str());
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false);  // disable modem sleep to reduce response latency
   WiFi.begin(storedSSID.c_str(), storedPass.c_str());
 
   Serial.print("Connecting to WiFi");
