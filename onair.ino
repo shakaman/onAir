@@ -37,7 +37,7 @@
 
 static const char*    DEFAULT_HOSTNAME   = "onair";  // used if none saved
 
-static const uint8_t  RELAY_PIN         = 5;
+static const uint8_t  RELAY_PIN         = 18;
 static const bool     RELAY_ACTIVE_HIGH = true;   // flip if sign toggles inverted
 
 static const uint32_t PWM_FREQ_HZ       = 1000;
