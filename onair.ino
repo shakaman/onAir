@@ -21,7 +21,7 @@
  *   USB-A VBUS      -> USB-C VBUS (pass through)
  *   USB-A GND       -> MOSFET source, ESP32 GND
  *   MOSFET drain    -> USB-C GND
- *   ESP32 GPIO 5    -> MOSFET gate + 10kΩ pulldown to GND
+ *   ESP32 GPIO 18   -> MOSFET gate + 10kΩ pulldown to GND
  *
  * For an active-LOW output (e.g. some relay modules), set
  * RELAY_ACTIVE_HIGH to false below.
@@ -64,7 +64,16 @@ void setDuty(uint8_t level) {
   ledcWrite(RELAY_PIN, RELAY_ACTIVE_HIGH ? level : (255 - level));
 }
 
+// Drive the pin fully LOW via GPIO (not LEDC) to avoid partial gate drive from
+// brief LEDC pulses that occur even at duty=0 on some ESP32 silicon.
+void signOff() {
+  ledcDetach(RELAY_PIN);
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, RELAY_ACTIVE_HIGH ? LOW : HIGH);
+}
+
 void fadeIn() {
+  ledcAttach(RELAY_PIN, PWM_FREQ_HZ, PWM_BITS);
   for (int i = 0; i <= 255; i++) {
     setDuty((uint8_t)i);
     delay(FADE_MS / 255);
@@ -95,7 +104,7 @@ void handleOn() {
 void handleOff() {
   if (!authorized()) { server.send(403, "text/plain", "forbidden"); return; }
   onAir = false;
-  setDuty(0);
+  signOff();
   server.send(200, "text/plain", "off");
   Serial.println("Camera OFF -> sign dark");
 }
@@ -213,8 +222,7 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  ledcAttach(RELAY_PIN, PWM_FREQ_HZ, PWM_BITS);
-  setDuty(0);
+  signOff();
 
   pinMode(RESET_PIN, INPUT_PULLUP);
   if (digitalRead(RESET_PIN) == LOW) {
@@ -268,9 +276,10 @@ void setup() {
   server.begin();
 
   // Quick self-test: blip the sign for 200ms so you can see wiring is alive.
+  ledcAttach(RELAY_PIN, PWM_FREQ_HZ, PWM_BITS);
   setDuty(255);
   delay(200);
-  setDuty(0);
+  signOff();
 }
 
 void loop() {

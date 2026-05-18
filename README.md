@@ -19,7 +19,7 @@ The MOSFET is wired as a low-side switch: VBUS passes through unchanged, and the
 USB-A VBUS  -> USB-C VBUS (pass through)
 USB-A GND   -> MOSFET source, ESP32 GND
 MOSFET drain -> USB-C GND
-ESP32 GPIO 5 -> MOSFET gate + 10kΩ pulldown to GND
+ESP32 GPIO 18 -> MOSFET gate + 10kΩ pulldown to GND
 ```
 
 A relay can also be used but cannot fade - it will switch instantly.
