@@ -31,6 +31,8 @@ board_clear = 1;
 strip_w = 8;
 strip_l = 130;
 strip_y = 12;
+bed_depth = 0.6;
+wire_x = -65;
 
 // Cutouts. The USB-C opening is on the right end wall, the switch and button on the back wall.
 usb_w = 10;
