@@ -17,6 +17,11 @@ face_overlay_t = 0.4;
 face_ledge = 1.2;
 fit = 0.2;
 
+// Face plate outline: the rebate opening minus the fit gap.
+face_w = box_l - 2 * (wall - face_ledge) - fit;
+face_h = box_h - 2 * (wall - face_ledge) - fit;
+face_r = corner_r - (wall - face_ledge) - fit / 2;
+
 // Internal layout along z.
 chamber_depth = 18;
 partition_t = 2.4;
@@ -55,6 +60,9 @@ $fn = 48;
 // Lettering.
 font = "Liberation Sans:style=Bold";
 text_margin = 6;
+// OpenSCAD cannot center the ink of a text, which sits about 0.4 mm off-center in the default font.
+// The text is made this much narrower per side so the margin holds anyway.
+text_slack = 1;
 
 // Derived values.
 electronics_depth = depth - back_wall - partition_t - chamber_depth - face_t;
