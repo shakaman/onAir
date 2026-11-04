@@ -72,3 +72,62 @@ To uninstall:
 launchctl unload ~/Library/LaunchAgents/com.onair.webcam.plist
 rm ~/Library/LaunchAgents/com.onair.webcam.plist
 ```
+
+## Enclosure
+
+A 3D-printed ON AIR sign with its own light, built around an ESP32-S3 DevKitC-1. The source is parametric OpenSCAD in `hardware/`; every dimension lives in `hardware/params.scad`. The design is in `docs/superpowers/specs/2026-11-04-onair-enclosure-design.md`.
+
+Outer size is 150 x 55 x 40 mm. The firmware is unchanged.
+
+### Build the files
+
+Requires OpenSCAD (`brew install --cask openscad@snapshot`).
+
+```bash
+make -C hardware test   # checks sizes, fits and collisions
+make -C hardware stl    # writes hardware/stl/*.stl
+```
+
+### Bill of materials
+
+- ESP32-S3 DevKitC-1 N16R8
+- Two 5 V white COB LED strips, 8 mm wide, cut to 130 mm (non-addressable, +5 V and GND only)
+- N-channel logic-level MOSFET (for example IRLZ44N) and a 10 kOhm resistor, on a small perfboard (30 x 20 mm)
+- Momentary push button, 6 mm panel mount
+- Slide switch, 1 A or more, with a body of about 9 x 4 x 8 mm
+- USB-C breakout board with solder or screw pads
+- Two M2 self-tapping screws, about 6 mm long, for the partition
+- PLA: black for the body, white and red for the face
+
+### Parts and print settings
+
+| File | Print | Notes |
+|------|-------|-------|
+| `body.stl` | Back down, open side up | Black. At least 3 walls so no light shows through. |
+| `partition.stl` | LED beds up | Black. |
+| `face.stl` | Front side up | White for the first 0.6 mm, then red for the last 0.4 mm. Use 0.1 or 0.2 mm layers. |
+| `swatch.stl` | Front side up | Same colors as the face. Print it first and hold it over a lit LED strip. |
+
+For the face, add a color change at 0.6 mm in the slicer (white, then red). The letters stay white because the red layer is cut away there. If the red looks brown or the white looks pink, change `face_base_t` and `face_overlay_t` in `params.scad` (they must add up to `face_t`) and export again.
+
+Measure the board with calipers and compare with `board_l`, `board_w` and `board_h` before printing the body.
+
+### Wiring
+
+```
+USB-C breakout VBUS -> slide switch -> board 5V pin and both LED strips (+)
+USB-C breakout GND  -> board GND and MOSFET source
+MOSFET drain        -> both LED strips (-)
+ESP32 GPIO 18       -> MOSFET gate + 10 kOhm pulldown to GND
+ESP32 GPIO 4        -> push button -> GND
+```
+
+The slide switch cuts power to the whole box. Flash the board with the external USB-C unplugged and the switch off, since the board is also powered from its 5V pin.
+
+### Assembly order
+
+1. Print and check the swatch.
+2. Flash the firmware, then wire the board, perfboard, breakout, switch and button.
+3. Fit the breakout, switch and button in the body, and the board on its pads.
+4. Screw the partition on the posts, with the LED wires through its slot.
+5. Stick the LED strips in the beds, then glue the face in the front rebate.
