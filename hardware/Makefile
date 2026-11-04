@@ -12,3 +12,9 @@ stl: $(STLS)
 stl/%.stl: $(SOURCES)
 	mkdir -p stl
 	openscad -o $@ --export-format asciistl -D 'part="$*"' parts.scad
+
+.PHONY: image
+
+image:
+	mkdir -p images
+	openscad -o images/enclosure.png --imgsize=1600,800 --camera=0,0,20,-25,30,0,330 --projection=p --colorscheme=Tomorrow render.scad

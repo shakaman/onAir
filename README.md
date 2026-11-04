@@ -77,7 +77,9 @@ rm ~/Library/LaunchAgents/com.onair.webcam.plist
 
 A 3D-printed ON AIR sign with its own light, built around an ESP32-S3 DevKitC-1. The source is parametric OpenSCAD in `hardware/`; every dimension lives in `hardware/params.scad`. The design is in `docs/superpowers/specs/2026-11-04-onair-enclosure-design.md`.
 
-Outer size is 150 x 55 x 40 mm. The firmware is unchanged.
+![3D render of the enclosure](hardware/images/enclosure.png)
+
+Outer size is 150 x 55 x 40 mm. The firmware is unchanged. Regenerate the image with `make -C hardware image`.
 
 ### Build the files
 
