@@ -32,12 +32,23 @@ strip_w = 8;
 strip_l = 130;
 strip_y = 12;
 
-// Cutouts.
+// Cutouts. The USB-C opening is on the right end wall, the switch and button on the back wall.
 usb_w = 10;
 usb_h = 4;
+usb_z = back_wall + 4;
 switch_w = 9;
 switch_h = 4.6;
+switch_x = box_l / 2 - 22;
 button_d = 6.2;
+button_x = -(box_l / 2 - 15);
+
+// Positions inside the electronics compartment.
+board_cx = -20;
+board_cy = 0;
+post_x = 60;
+post_y = 21;
+
+$fn = 48;
 
 // Lettering.
 font = "Liberation Sans:style=Bold";
