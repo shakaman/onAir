@@ -36,6 +36,20 @@ module standoffs() {
             cylinder(d = 5, h = board_clear + 0.01);
 }
 
+// Blocks around the board footprint, 0.5 mm away from it, so it cannot slide.
+// The partition above keeps the board from lifting out.
+module board_stops() {
+    gap = 0.5;
+    t = 1;
+    h = board_clear + 4;
+    for (sx = [-1, 1])
+        translate([board_cx + sx * (board_l / 2 + gap + t / 2) - t / 2, board_cy - 5, back_wall - 0.01])
+            cube([t, 10, h]);
+    for (sx = [-1, 1], sy = [-1, 1])
+        translate([board_cx + sx * 25 - 3, board_cy + sy * (board_w / 2 + gap + t / 2) - t / 2, back_wall - 0.01])
+            cube([6, t, h]);
+}
+
 module cutouts() {
     translate([box_l / 2 - wall - 1, -usb_w / 2, usb_z - usb_h / 2])
         cube([wall + 2, usb_w, usb_h]);
@@ -51,6 +65,7 @@ module body() {
             shell();
             posts();
             standoffs();
+            board_stops();
         }
         cutouts();
     }

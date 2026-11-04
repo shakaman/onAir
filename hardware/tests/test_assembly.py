@@ -46,6 +46,15 @@ class AssemblyTest(unittest.TestCase):
         self.assertGreaterEqual(lo[2], 2.4 - 1e-6)
         self.assertLessEqual(hi[2], 18.6 + 1e-6)
 
+    def test_board_cannot_slide(self):
+        # Shifting the board 1 mm in any direction must hit a stop on the body.
+        body = vol("body();")
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            with self.subTest(shift=(dx, dy)):
+                moved = f"translate([{dx}, {dy}, 0]) ghost_board();"
+                left = vol(f"difference() {{ body(); {moved} }}")
+                self.assertGreater(body - left, 0)
+
     def test_cutouts_clear_of_ghosts(self):
         self.assertGreater(vol("ghosts();"), 0)
         for probe in ("probe_usb", "probe_switch", "probe_button"):
