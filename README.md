@@ -116,6 +116,10 @@ Measure the board with calipers and compare with `board_l`, `board_w` and `board
 
 ### Wiring
 
+![Enclosure wiring diagram](hardware/images/wiring.svg)
+
+The diagram shows connections, not physical pin positions. A dot marks joined wires.
+
 ```
 USB-C breakout VBUS -> slide switch -> board 5V pin and both LED strips (+)
 USB-C breakout GND  -> board GND and MOSFET source
@@ -123,6 +127,11 @@ MOSFET drain        -> both LED strips (-)
 ESP32 GPIO 18       -> MOSFET gate + 10 kOhm pulldown to GND
 ESP32 GPIO 4        -> push button -> GND
 ```
+
+- IRLZ44N, marked face toward you and legs down: gate, drain, source from left to right. The metal tab is connected to the drain, so keep it away from ground and other metal.
+- The 10 kOhm resistor goes between the gate and ground, not in series with GPIO 18.
+- On a 3-pin slide switch, the middle pin is usually the common one. Check with a multimeter in continuity mode.
+- Follow the + and - marks on the LED strips.
 
 The slide switch cuts power to the whole box. Flash the board with the external USB-C unplugged and the switch off, since the board is also powered from its 5V pin.
 
