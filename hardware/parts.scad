@@ -13,8 +13,10 @@ if (part == "body") {
     translate([0, 0, -partition_z0]) partition();
 } else if (part == "face") {
     face();
+} else if (part == "fittest") {
+    fittest();
 } else if (part == "swatch") {
     swatch();
 } else {
-    assert(false, "Unknown part. Use body, partition, face or swatch.");
+    assert(false, "Unknown part. Use body, partition, face, swatch or fittest.");
 }

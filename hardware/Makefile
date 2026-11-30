@@ -1,4 +1,4 @@
-PARTS = body partition face swatch
+PARTS = body partition face swatch fittest
 STLS = $(addprefix stl/,$(addsuffix .stl,$(PARTS)))
 SOURCES = params.scad body.scad partition.scad face.scad parts.scad
 
